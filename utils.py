@@ -17,7 +17,7 @@ def mock_geocode(address: str) -> Tuple[float, float]:
     for city, coords in mock_coords.items():
         if city.lower() in address.lower():
             return coords
-    raise ValueError("Invalid address")  # Or default
+    raise ValueError("Invalid address")
 
 def haversine(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
     """Calculate distance in km using Haversine formula."""
@@ -29,9 +29,9 @@ def haversine(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
     c = 2 * math.atan2(math.sqrt(a), math.sqrt(1 - a))
     return R * c
 
-def select_warehouse(items: List[Dict]) -> Optional[str]:
+def select_warehouse(items: List[Dict], shipping_address: str) -> str:
     """Find warehouse with stock; pick closest to shipping coords."""
-    ship_lat, ship_lon = mock_geocode(shipping_address)  # Assume passed or global; better as param
+    ship_lat, ship_lon = mock_geocode(shipping_address)
     candidates = []
     for wh in WAREHOUSES:
         sufficient = True
@@ -46,7 +46,8 @@ def select_warehouse(items: List[Dict]) -> Optional[str]:
             candidates.append((wh["id"], dist))
     if not candidates:
         raise ValueError("No warehouse with sufficient inventory")
-    return min(candidates, key=lambda x: x[1])[0]  # Min dist ID
+    return min(candidates, key=lambda x: x[1])[0]  # Return warehouse ID with min dist
+
 
 def calculate_amount(items: List[Dict]) -> float:
     """Sum quantity * price."""

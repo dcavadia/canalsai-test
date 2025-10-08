@@ -11,15 +11,15 @@ logger = logging.getLogger(__name__)
 @app.post("/orders", response_model=OrderResponse)
 def create_order(order_data: OrderCreate):
     try:
-        # Select warehouse
-        warehouse_id = select_warehouse(order_data.items, order_data.shipping_address)  # Update func sig
-        # Calculate amount
-        total_amount = calculate_amount(order_data.items)
-        # Process payment
-        desc = f"Order {uuid.uuid4()}"
+        items_dicts = [item.dict() for item in order_data.items]
+        
+        warehouse_id = select_warehouse(items_dicts, order_data.shipping_address)
+        total_amount = calculate_amount(items_dicts)
+        order_id_placeholder = str(uuid.uuid4())
+        desc = f"Order {order_id_placeholder}"
         if not mock_payment(order_data.credit_card_number, total_amount, desc):
             raise HTTPException(status_code=402, detail="Payment failed")
-        # Create order
+        
         order_id = str(uuid.uuid4())
         logger.info(f"Order {order_id} created from {warehouse_id}")
         return OrderResponse(
@@ -36,3 +36,4 @@ def create_order(order_data: OrderCreate):
     except Exception as e:
         logger.error(f"Unexpected error: {e}")
         raise HTTPException(status_code=500, detail="Internal error")
+

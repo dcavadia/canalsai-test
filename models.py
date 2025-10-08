@@ -6,7 +6,7 @@ class Item(BaseModel):
     quantity: int
 
 class Customer(BaseModel):
-    name: str  # Simple assumption
+    name: str
 
 class OrderCreate(BaseModel):
     customer: Customer
@@ -15,10 +15,10 @@ class OrderCreate(BaseModel):
     credit_card_number: str
 
 class OrderResponse(BaseModel):
-    order_id: str  # Mock UUID or timestamp
+    order_id: str
     customer: Dict
     shipping_address: str
     items: List[Dict]
     warehouse_id: str
     total_amount: float
-    status: str  # "created" or error
+    status: str
